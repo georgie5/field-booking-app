@@ -10,7 +10,7 @@ const TimeSlotPicker = ({ selectedDate, selectedBookings = [], onBookingSelect, 
     return `${hour - 12}PM`;
   };
 
-  // Generate time slots from 8 AM to 11 PM (last slot is 9-10 PM)
+  // Generate time slots from 8 AM to 11 PM (last slot is 10-11 PM)
   const timeSlots = [];
   for (let hour = 8; hour < 23; hour++) {
     const startTime = `${hour.toString().padStart(2, "0")}:00`;
@@ -125,7 +125,7 @@ const TimeSlotPicker = ({ selectedDate, selectedBookings = [], onBookingSelect, 
                   isBooked
                     ? "bg-destructive text-destructive-foreground cursor-not-allowed opacity-75"
                     : isSelected
-                    ? "bg-primary text-primary-foreground ring-2 ring-primary shadow-md transform"
+                    ? "bg-primary text-primary-foreground ring-2 ring-primary shadow-md hover:bg-primary/80 transform"
                     : "bg-green-800 hover:bg-green-600 border border-border text-white"
                 }
               `}

@@ -76,7 +76,7 @@ const CalendarUi = ({ selectedDate, onDateSelect, disablePastDates = true, class
       </div>
 
       {/* Calendar Grid */}
-      <div className="max-w-xs items-center mx-auto">
+      <div className="max-w-xs items-center p-2 mx-auto">
         <div className="grid grid-cols-7 gap-1 ">
           {/* Day headers */}
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
@@ -87,7 +87,7 @@ const CalendarUi = ({ selectedDate, onDateSelect, disablePastDates = true, class
 
           {/* Calendar days */}
           {days.map((date, index) => (
-            <div key={index} className="aspect-square">
+            <div key={date ? date.toDateString() : `empty-${index}`} className="aspect-square">
               {date && (
                 <button
                   onClick={() => onDateSelect(date)}
