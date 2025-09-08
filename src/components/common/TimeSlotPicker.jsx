@@ -1,7 +1,7 @@
 import React from "react";
 import { Clock } from "lucide-react";
 
-const TimeSlotPicker = ({ selectedDate, selectedTimeSlots = [], onTimeSlotSelect, bookedSlots = {}, className = "" }) => {
+const TimeSlotPicker = ({ selectedDate, selectedBookings = [], onBookingSelect, bookedSlots = [], className = "" }) => {
   // Helper function to format time in 12-hour format
   const formatTime12Hour = (hour) => {
     if (hour === 0) return "12AM";
@@ -10,16 +10,15 @@ const TimeSlotPicker = ({ selectedDate, selectedTimeSlots = [], onTimeSlotSelect
     return `${hour - 12}PM`;
   };
 
-  // Generate time slots from 8 AM to 9 PM (last slot is 9-10 PM)
+  // Generate time slots from 8 AM to 11 PM (last slot is 9-10 PM)
   const timeSlots = [];
   for (let hour = 8; hour < 23; hour++) {
     const startTime = `${hour.toString().padStart(2, "0")}:00`;
     const endTime = `${(hour + 1).toString().padStart(2, "0")}:00`;
     timeSlots.push({
-      id: startTime, // Keep original format for data consistency
+      startTime,
+      endTime,
       display: `${formatTime12Hour(hour)}-${formatTime12Hour(hour + 1)}`,
-      start: startTime,
-      end: endTime,
     });
   }
 
@@ -31,38 +30,54 @@ const TimeSlotPicker = ({ selectedDate, selectedTimeSlots = [], onTimeSlotSelect
     if (!selectedDate) return;
 
     const dateStr = formatDate(selectedDate);
-    const isBooked = bookedSlots[dateStr]?.includes(timeSlot.id);
+
+    // Check if this specific time slot is booked
+    const isBooked = bookedSlots.some((booking) => booking.date === dateStr && booking.startTime === timeSlot.startTime && booking.endTime === timeSlot.endTime);
 
     if (isBooked) {
       alert("This time slot is already booked!");
       return;
     }
 
-    // Toggle selection - if already selected, remove it; if not selected, add it
-    const isCurrentlySelected = selectedTimeSlots.includes(timeSlot.id);
+    // Create booking object
+    const newBooking = {
+      date: dateStr,
+      startTime: timeSlot.startTime,
+      endTime: timeSlot.endTime,
+    };
+
+    // Check if this booking is already selected
+    const isCurrentlySelected = selectedBookings.some((booking) => booking.date === newBooking.date && booking.startTime === newBooking.startTime && booking.endTime === newBooking.endTime);
 
     if (isCurrentlySelected) {
       // Remove from selection
-      const updatedSlots = selectedTimeSlots.filter((slot) => slot !== timeSlot.id);
-      onTimeSlotSelect(updatedSlots);
+      const updatedBookings = selectedBookings.filter((booking) => !(booking.date === newBooking.date && booking.startTime === newBooking.startTime && booking.endTime === newBooking.endTime));
+      onBookingSelect(updatedBookings);
     } else {
       // Add to selection
-      const updatedSlots = [...selectedTimeSlots, timeSlot.id];
-      onTimeSlotSelect(updatedSlots);
+      const updatedBookings = [...selectedBookings, newBooking];
+      onBookingSelect(updatedBookings);
     }
   };
 
   const isTimeSlotSelected = (timeSlot) => {
-    return selectedTimeSlots.includes(timeSlot.id);
+    if (!selectedDate) return false;
+    const dateStr = formatDate(selectedDate);
+
+    return selectedBookings.some((booking) => booking.date === dateStr && booking.startTime === timeSlot.startTime && booking.endTime === timeSlot.endTime);
   };
 
   const isTimeSlotBooked = (timeSlot) => {
     if (!selectedDate) return false;
     const dateStr = formatDate(selectedDate);
-    return bookedSlots[dateStr]?.includes(timeSlot.id) || false;
+
+    return bookedSlots.some((booking) => booking.date === dateStr && booking.startTime === timeSlot.startTime && booking.endTime === timeSlot.endTime);
   };
 
   if (!selectedDate) return null;
+
+  // Filter current date's selected bookings for display
+  const currentDateBookings = selectedBookings.filter((booking) => booking.date === formatDate(selectedDate));
 
   return (
     <div className={`bg-primary/10 border rounded-lg p-6 shadow-sm ${className}`}>
@@ -83,25 +98,25 @@ const TimeSlotPicker = ({ selectedDate, selectedTimeSlots = [], onTimeSlotSelect
         </span>
       </div>
 
-      {selectedTimeSlots.length > 0 && (
+      {currentDateBookings.length > 0 && (
         <div className="mb-4 p-3 bg-primary/10 border border-primary/20 rounded-lg">
           <div className="text-sm text-foreground">
             <span className="font-medium">
-              {selectedTimeSlots.length} slot{selectedTimeSlots.length > 1 ? "s" : ""} selected
+              {currentDateBookings.length} slot{currentDateBookings.length > 1 ? "s" : ""} selected for this date
             </span>
-            <span className="text-muted-foreground ml-2">Total: ${selectedTimeSlots.length * 30}</span>
+            <span className="text-muted-foreground ml-2">Cost: ${currentDateBookings.length * 30}</span>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {timeSlots.map((timeSlot) => {
+        {timeSlots.map((timeSlot, index) => {
           const isSelected = isTimeSlotSelected(timeSlot);
           const isBooked = isTimeSlotBooked(timeSlot);
 
           return (
             <button
-              key={timeSlot.id}
+              key={index}
               onClick={() => handleTimeSlotClick(timeSlot)}
               disabled={isBooked}
               className={`
@@ -110,8 +125,8 @@ const TimeSlotPicker = ({ selectedDate, selectedTimeSlots = [], onTimeSlotSelect
                   isBooked
                     ? "bg-destructive text-destructive-foreground cursor-not-allowed opacity-75"
                     : isSelected
-                    ? "bg-primary text-primary-foreground ring-2 ring-primary shadow-md transform "
-                    : "bg-green-800 hover:bg-green-600 border border-border text-white "
+                    ? "bg-primary text-primary-foreground ring-2 ring-primary shadow-md transform"
+                    : "bg-green-800 hover:bg-green-600 border border-border text-white"
                 }
               `}
               aria-label={`${timeSlot.display} ${isBooked ? "booked" : isSelected ? "selected, click to deselect" : "available, click to select"}`}>

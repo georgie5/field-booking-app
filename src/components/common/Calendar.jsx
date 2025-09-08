@@ -95,7 +95,7 @@ const CalendarUi = ({ selectedDate, onDateSelect, disablePastDates = true, class
                   className={`
                       w-full h-full rounded-lg text-sm font-medium transition-all duration-200
                       ${isPastDate(date) ? "text-muted-foreground cursor-not-allowed opacity-50" : "hover:bg-accent cursor-pointer text-foreground"}
-                      ${selectedDate && formatDate(selectedDate) === formatDate(date) ? "bg-primary text-primary-foreground ring-2 ring-primary shadow-md" : ""}
+                      ${selectedDate && formatDate(selectedDate) === formatDate(date) ? "bg-primary text-primary-foreground ring-2 ring-primary shadow-md hover:bg-blue-800" : ""}
                       ${isToday(date) ? "ring-1 ring-greenheading" : ""}
                     `}
                   aria-label={`Select ${date.toLocaleDateString()}`}>
