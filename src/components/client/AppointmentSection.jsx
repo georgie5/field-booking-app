@@ -34,7 +34,7 @@ const AppointmentSection = () => {
   };
 
   return (
-    <section className="mb-8">
+    <section className="mb-40">
       <div className="container grid grid-cols-1 md:grid-cols-4 gap-4 p-4">
         <div className="md:col-span-3">
           <DatePicker selectedDate={selectedDate} onDateSelect={handleDateSelect} selectedBookings={selectedBookings} onBookingSelect={handleBookingSelect} />
